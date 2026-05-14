@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REP Cinematic — Structure & Timeline</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black:    #060810;
+      --navy:     #0a0f1e;
+      --deep:     #0d1530;
+      --ink:      #101828;
+      --blue:     #1a3a6e;
+      --mid:      #1e4fa8;
+      --bright:   #2f72e0;
+      --sky:      #4da6ff;
+      --ice:      #a8d4ff;
+      --glow:     #7ec8ff;
+      --white:    #e8f0ff;
+      --muted:    #4a5a7a;
+      --accent:   #0af0ff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Mono', monospace;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CUSTOM CURSOR */
+    .cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, opacity 0.3s;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(74, 166, 255, 0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.2s, height 0.2s;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.028;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* STARFIELD */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: var(--min-op, 0.1); }
+      50%       { opacity: var(--max-op, 0.6); }
+    }
+
+    /* AMBIENT GLOWS */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(120px);
+      z-index: 0;
+    }
+    .glow-orb.one {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(20,80,180,0.18) 0%, transparent 70%);
+      top: -100px; left: -150px;
+      animation: drift1 20s ease-in-out infinite;
+    }
+    .glow-orb.two {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(10,240,255,0.06) 0%, transparent 70%);
+      bottom: 20%; right: -100px;
+      animation: drift2 25s ease-in-out infinite;
+    }
+    @keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(60px,40px)} }
+    @keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-40px,60px)} }
+
+    /* LAYOUT */
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem 8rem;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 0 4rem;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 1s 0.3s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(5rem, 18vw, 14rem);
+      font-weight: 300;
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      opacity: 0;
+      animation: fadeUp 1.2s 0.5s forwards;
+      position: relative;
+    }
+    .hero-title span {
+      display: block;
+      font-style: italic;
+      color: var(--sky);
+      font-size: 0.55em;
+      letter-spacing: 0.05em;
+      margin-top: 0.4rem;
+    }
+
+    .hero-sub {
+      margin-top: 3rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeUp 1s 0.8s forwards;
+    }
+    .hero-sub strong { color: var(--ice); font-weight: 400; }
+
+    .hero-line {
+      position: absolute;
+      right: 0; top: 50%;
+      width: 1px; height: 40vh;
+      background: linear-gradient(to bottom, transparent, var(--blue), transparent);
+      transform: translateY(-50%);
+      opacity: 0;
+      animation: fadeIn 2s 1.2s forwards;
+    }
+
+    /* ─── SECTION LABEL ─── */
+    .section-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, var(--blue), transparent);
+    }
+
+    /* ─── STRUCTURE BLOCK ─── */
+    .structure {
+      padding: 6rem 0;
+      opacity: 0;
+      animation: fadeUp 1s 1s forwards;
+    }
+
+    .structure-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+
+    .struct-card {
+      background: linear-gradient(135deg, rgba(10,15,30,0.9), rgba(13,21,48,0.8));
+      border: 1px solid rgba(45,114,224,0.12);
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.4s;
+    }
+    .struct-card:hover { border-color: rgba(45,114,224,0.35); }
+    .struct-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(10,240,255,0.03), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .struct-card:hover::before { opacity: 1; }
+
+    .struct-card.past { border-bottom-color: rgba(74,90,122,0.3); }
+    .struct-card.future { border-color: rgba(45,114,224,0.25); }
+    .struct-card.future::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--bright), transparent);
+    }
+
+    .struct-timing {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+    }
+    .struct-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--ice);
+      margin-bottom: 1rem;
+      line-height: 1.1;
+    }
+    .struct-mood {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      line-height: 1.8;
+    }
+    .struct-mood em {
+      color: var(--sky);
+      font-style: normal;
+    }
+
+    /* ─── TIMELINE ─── */
+    .timeline {
+      padding: 6rem 0;
+    }
+
+    .tl-item {
+      display: grid;
+      grid-template-columns: 100px 1px 1fr;
+      gap: 0 2rem;
+      margin-bottom: 0;
+      position: relative;
+    }
+
+    .tl-time {
+      text-align: right;
+      padding-top: 0.1rem;
+    }
+    .tl-time-range {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .tl-track {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .tl-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--bright);
+      border: 2px solid var(--sky);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 0 12px var(--bright);
+      margin-top: 0.15rem;
+    }
+    .tl-line {
+      flex: 1;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--blue), rgba(26,58,110,0.1));
+      margin-top: 6px;
+    }
+    .tl-item:last-child .tl-line { display: none; }
+
+    .tl-content {
+      padding-bottom: 4rem;
+    }
+
+    .tl-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 300;
+      color: var(--white);
+      margin-bottom: 1.2rem;
+      line-height: 1.2;
+    }
+    .tl-heading em {
+      color: var(--sky);
+      font-style: italic;
+    }
+
+    .tl-body {
+      font-size: 0.68rem;
+      line-height: 2;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .tl-body .shot {
+      display: block;
+      color: var(--ice);
+      opacity: 0.75;
+    }
+    .tl-body .vo {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.6rem 1rem;
+      background: rgba(30,79,168,0.12);
+      border-left: 2px solid var(--bright);
+      color: var(--sky);
+      font-style: italic;
+      letter-spacing: 0.08em;
+      font-size: 0.72rem;
+    }
+
+    .tl-tag {
+      display: inline-block;
+      font-size: 0.55rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(10,240,255,0.2);
+      padding: 0.2rem 0.6rem;
+      margin-bottom: 0.8rem;
+    }
+
+    /* DROP MOMENT */
+    .tl-item.drop .tl-dot {
+      width: 16px; height: 16px;
+      background: var(--accent);
+      border-color: white;
+      box-shadow: 0 0 24px var(--accent), 0 0 60px rgba(10,240,255,0.3);
+      margin-top: 0;
+    }
+    .tl-item.drop .tl-heading {
+      font-size: 2rem;
+      color: var(--accent);
+    }
+    .tl-item.drop .tl-content {
+      background: linear-gradient(135deg, rgba(10,240,255,0.04), transparent);
+      border: 1px solid rgba(10,240,255,0.12);
+      padding: 2rem 2rem 4rem;
+      margin-left: -2rem;
+      padding-left: 2rem;
+    }
+
+    /* ─── FINAL ─── */
+    .final-block {
+      padding: 6rem 0 4rem;
+      text-align: center;
+      position: relative;
+    }
+    .final-block::before {
+      content: '';
+      position: absolute;
+      left: 50%; top: 0;
+      transform: translateX(-50%);
+      width: 1px; height: 100px;
+      background: linear-gradient(to bottom, transparent, var(--blue));
+    }
+
+    .final-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      color: var(--white);
+      position: relative;
+      display: inline-block;
+    }
+    .final-logo::after {
+      content: 'REP';
+      position: absolute;
+      inset: 0;
+      color: var(--accent);
+      filter: blur(20px);
+      opacity: 0.3;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    .taglines {
+      margin-top: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    .tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      transition: color 0.3s;
+    }
+    .tagline:first-child { color: var(--ice); font-size: 1.3rem; }
+    .tagline .or {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      display: block;
+      margin: 0.3rem 0;
+    }
+
+    /* ─── SCROLL PROGRESS ─── */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 1px;
+      background: linear-gradient(to right, var(--blue), var(--accent));
+      z-index: 9990;
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+
+    /* ─── NAV DOT ─── */
+    .nav-dots {
+      position: fixed;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      z-index: 100;
+    }
+    .nav-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--muted);
+      cursor: none;
+      transition: all 0.3s;
+    }
+    .nav-dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      height: 20px;
+      border-radius: 2px;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 0.3; }
+      50%      { opacity: 0.6; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 640px) {
+      .structure-grid { grid-template-columns: 1fr; }
+      .tl-item { grid-template-columns: 70px 1px 1fr; gap: 0 1rem; }
+      .nav-dots { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="stars" id="stars"></div>
+  <div class="glow-orb one"></div>
+  <div class="glow-orb two"></div>
+
+  <nav class="nav-dots" id="navDots">
+    <div class="nav-dot active" data-section="0"></div>
+    <div class="nav-dot" data-section="1"></div>
+    <div class="nav-dot" data-section="2"></div>
+    <div class="nav-dot" data-section="3"></div>
+  </nav>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" data-section="0">
+      <p class="hero-eyebrow">cinematic brief · 2026</p>
+      <h1 class="hero-title">
+        REP
+        <span>Cinematic</span>
+      </h1>
+      <p class="hero-sub">
+        Up to <strong>40 seconds</strong> &nbsp;·&nbsp;
+        Two acts &nbsp;·&nbsp;
+        <strong>Past → Future</strong>
+      </p>
+      <div class="hero-line"></div>
+    </section>
+
+    <!-- STRUCTURE -->
+    <section class="structure reveal" data-section="1">
+      <p class="section-label">Structure</p>
+      <div class="structure-grid">
+        <div class="struct-card past">
+          <div class="struct-timing">00 — 16 sec</div>
+          <div class="struct-title">Прошлое →<br/>Потеря доверия</div>
+          <div class="struct-mood">
+            <em>атмосферно</em> · медленно<br/>
+            <em>tension build</em> · cinematic warmth<br/>
+            slow motion · human eye contact<br/>
+            fragmentation · digital noise
+          </div>
+        </div>
+        <div class="struct-card future">
+          <div class="struct-timing">16 — 40 sec</div>
+          <div class="struct-title">REP →<br/>Будущее</div>
+          <div class="struct-mood">
+            <em>мощно</em> · эпично<br/>
+            <em>раскрытие</em> · light network<br/>
+            neural constellation · organic<br/>
+            trust rebuilt · humanity reconnected
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section class="timeline reveal" data-section="2">
+      <p class="section-label">Detailed Timeline</p>
+
+      <!-- 0–4 -->
+      <div class="tl-item">
+        <div class="tl-time"><span class="tl-time-range">0–4 sec</span></div>
+        <div class="tl-track"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-heading"><em>"Trust was once human."</em></div>
+          <div class="tl-body">
+            <span class="shot">Тёплый cinematic shot.</span>
+            <span class="shot">Древний рынок. Рукопожатие.</span>
+            <span class="shot">Монета из рук в руки.</span>
+            <span class="shot">Slow motion. Пыль в воздухе. Sunlight.</span>
+            <span class="shot">Очень короткие кадры. Не документалка.</span>
+            <span class="vo">"Once… trust lived between people."</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4–8 -->
+      <div class="tl-item">
+        <div class="tl-time"><span class="tl-time-range">4–8 sec</span></div>
+        <div class="tl-track"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-heading"><em>"Your name meant something."</em></div>
+          <div class="tl-body">
+            <span class="shot">Кузнец поднимает взгляд.</span>
+            <span class="shot">Молодой ученик смотрит на мастера.</span>
+            <span class="shot">Люди узнают друг друга без слов.</span>
+            <span class="shot">Сильный emotional eye contact.</span>
+            <span class="vo">"Your name was your reputation."</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8–12 -->
+      <div class="tl-item">
+        <div class="tl-time"><span class="tl-time-range">8–12 sec</span></div>
+        <div class="tl-track"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-heading"><em>"Then the internet arrived."</em></div>
+          <div class="tl-body">
+            <span class="shot">Резкий temporal jump. 90s internet.</span>
+            <span class="shot">CRT monitor. Forums. Emails. Usernames.</span>
+            <span class="shot">→ social feeds, notifications, avatars,</span>
+            <span class="shot">Discord, TikTok, LinkedIn, wallets.</span>
+            <span class="shot">Всё наслаивается быстро.</span>
+            <span class="vo">"Then identity became fragmented."</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 16–22 DROP -->
+      <div class="tl-item drop">
+        <div class="tl-time"><span class="tl-time-range">16–22 sec</span></div>
+        <div class="tl-track"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-tag">DROP / REP REVEAL</div>
+          <div class="tl-heading"><em>"REP rebuilds trust."</em></div>
+          <div class="tl-body">
+            <span class="shot">МОЩНЫЙ cinematic hit. Темнота.</span>
+            <span class="shot">Световая связь между людьми.</span>
+            <span class="shot">Neural network / constellation.</span>
+            <span class="shot">Но organic. Human.</span>
+            <span class="shot">Музыка раскрывается.</span>
+            <span class="vo">"REP rebuilds trust."</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 22–30 -->
+      <div class="tl-item">
+        <div class="tl-time"><span class="tl-time-range">22–30 sec</span></div>
+        <div class="tl-track"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-tag">под вопросом</div>
+          <div class="tl-heading">The New Internet</div>
+          <div class="tl-body">
+            <span class="shot">creator · founder · developer · artist</span>
+            <span class="shot">Их действия оставляют световой след.</span>
+            <span class="shot">Репутация буквально "живёт".</span>
+            <span class="shot">Не UI. Не crypto charts.</span>
+            <span class="shot">Только: люди, действия, след доверия.</span>
+            <span class="vo">"A living layer of reputation."</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 30–40 -->
+      <div class="tl-item">
+        <div class="tl-time"><span class="tl-time-range">30–40 sec</span></div>
+        <div class="tl-track"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-tag">Final</div>
+          <div class="tl-heading">История соединяется</div>
+          <div class="tl-body">
+            <span class="shot">Крупные cinematic shots людей из разных эпох.</span>
+            <span class="shot">Много людей в одинаковых костюмах —</span>
+            <span class="shot">только один настоящий. Мы его подсвечиваем.</span>
+            <span class="shot">Финальный massive shot:</span>
+            <span class="shot">огромная сеть света вокруг человечества.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL LOGO -->
+    <section class="final-block reveal" data-section="3">
+      <p class="section-label" style="justify-content:center; margin-bottom:3rem;">LOGO · TAGLINE</p>
+      <div class="final-logo">REP</div>
+      <div class="taglines">
+        <div class="tagline">"Own your reputation."</div>
+        <div class="tagline">
+          <span class="or">or</span>
+          "Trust, carried forward."
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Starfield
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 120; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2 + 0.5;
+      s.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        --d:${2+Math.random()*4}s;
+        --delay:${Math.random()*5}s;
+        --min-op:${0.05+Math.random()*0.1};
+        --max-op:${0.2+Math.random()*0.5};
+      `;
+      starsEl.appendChild(s);
+    }
+
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx=0, my=0, rx=0, ry=0;
+    document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+    (function animCursor() {
+      rx += (mx-rx) * 0.12; ry += (my-ry) * 0.12;
+      cursor.style.left = mx+'px'; cursor.style.top = my+'px';
+      ring.style.left   = rx+'px'; ring.style.top  = ry+'px';
+      requestAnimationFrame(animCursor);
+    })();
+
+    // Scroll progress
+    const bar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const p = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+      bar.style.transform = `scaleX(${p})`;
+    });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => obs.observe(r));
+
+    // Nav dots
+    const sections = document.querySelectorAll('[data-section]');
+    const dots = document.querySelectorAll('.nav-dot');
+    const secObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          dots.forEach(d => d.classList.remove('active'));
+          const idx = e.target.dataset.section;
+          dots[idx]?.classList.add('active');
+        }
+      });
+    }, { threshold: 0.4 });
+    sections.forEach(s => secObs.observe(s));
+  </script>
+</body>
+</html>
